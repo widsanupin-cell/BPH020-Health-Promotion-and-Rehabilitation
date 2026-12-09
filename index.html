@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BPH020 การส่งเสริมและฟื้นฟูสุขภาพ · ภาคสมทบ</title>
+<title>BPH020 Health Promotion and Rehabilitation · การส่งเสริมและฟื้นฟูสุขภาพ</title>
+<meta name="description" content="BPH020 การส่งเสริมและฟื้นฟูสุขภาพ ภาคสมทบ 2/2569 · อาจารย์วิษณุ ปิ่นคำ · สาขาสาธารณสุขชุมชน คณะสหเวชศาสตร์ วิทยาลัยนครราชสีมา">
+<meta property="og:title" content="BPH020 Health Promotion and Rehabilitation">
+<meta property="og:description" content="การส่งเสริมและฟื้นฟูสุขภาพ · เช็คชื่อเข้าเรียนและบทเรียนออนไลน์ 12 สัปดาห์ · วิทยาลัยนครราชสีมา">
+<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Trirong:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -305,7 +309,7 @@ input.inp2{height:46px;border:2px solid #CBD1DF;border-radius:12px;font-family:i
 <div class="ticker" role="marquee" aria-label="ข้อมูลรายวิชา"><span class="lab">BPH020</span><div class="vp"><div class="track" id="tickTrack"></div></div></div>
 <script>
 /* ============ ตั้งค่า (อาจารย์แก้เฉพาะส่วนนี้) ============ */
-const APPS_SCRIPT_URL = "";   // วางลิงก์ Web app ที่ลงท้ายด้วย /exec ระหว่างเครื่องหมายคำพูด
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwngEAWJgwkDug7sczIf4fKyblzD_y_MjMLNb6CGJVrd_TkViimLLT3YOdI8Lgu56aJ/exec";   // วางลิงก์ Web app ที่ลงท้ายด้วย /exec ระหว่างเครื่องหมายคำพูด
 const COURSE = { code:"BPH020", name:"การส่งเสริมและฟื้นฟูสุขภาพ", term:"ภาคเรียนที่ 2/2569", program:"ภาคสมทบ · 12 สัปดาห์",
   teacher:"อาจารย์วิษณุ ปิ่นคำ", major:"สาขาสาธารณสุขชุมชน", faculty:"คณะสหเวชศาสตร์", college:"วิทยาลัยนครราชสีมา",
   dept:"สาขาสาธารณสุขชุมชน คณะสหเวชศาสตร์ วิทยาลัยนครราชสีมา", email:"widsanupin@nmc.ac.th", line:"widsanu1621" };
@@ -1227,8 +1231,13 @@ function demoApi(p){
   },350));
 }
 async function loadStatus(){
-  try{ const r=await api({action:'status'}); if(r&&r.ok){ STATUS=r; } }catch(e){ console.warn('โหลดสถานะไม่สำเร็จ',e); }
-  if(!STATUS){ const weeks={}; for(let i=1;i<=12;i++){ const w=W[i-1]; weeks[i]={lesson:!!(w&&!w.soon),checkin:false}; } STATUS={weeks,fallback:true}; }
+  try{ const r=await api({action:'status'}); if(r&&r.ok){ STATUS=r; if(!DEMO) store.set('status',{weeks:r.weeks}); } }catch(e){ console.warn('โหลดสถานะไม่สำเร็จ',e); }
+  if(!STATUS){
+    const last = DEMO ? null : store.get('status',null);
+    if(last){ STATUS={weeks:last.weeks,fallback:true}; Object.keys(STATUS.weeks).forEach(k=>STATUS.weeks[k].checkin=false); }
+    else { const weeks={}; for(let i=1;i<=12;i++){ const w=W[i-1]; weeks[i]={lesson:DEMO?!!(w&&!w.soon):i===1,checkin:false}; } STATUS={weeks,fallback:true}; }
+    if(!DEMO){ const b=$('#demoBar'); b.textContent='เชื่อมต่อระบบของอาจารย์ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้า (ตอนนี้แสดงสถานะบทเรียนล่าสุดที่เคยโหลดไว้)'; b.hidden=false; }
+  }
 }
 const weekOpen = n => !!(STATUS && STATUS.weeks[n] && STATUS.weeks[n].lesson) && !(W[n-1]||{}).soon;
 const checkinWeek = () => { if(!STATUS) return null; for(let i=1;i<=12;i++){ if(STATUS.weeks[i]&&STATUS.weeks[i].checkin) return i; } return null; };
